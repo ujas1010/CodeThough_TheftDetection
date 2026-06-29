@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Theft Detection System</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+        .upload-box { border: 2px dashed #ccc; padding: 40px; text-align: center; margin-bottom: 30px; border-radius: 10px; background: #fafafa; }
+        .btn { background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background: #218838; }
+        video { width: 100%; border-radius: 10px; margin-top: 20px; background: black; }
+        .alert-section { margin-top: 40px; }
+        .alert-card { border-left: 5px solid red; background: #fff0f0; padding: 15px; margin-bottom: 10px; display: flex; align-items: center; }
+        .alert-card img { width: 100px; height: 100px; object-fit: cover; margin-right: 20px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛡️ SecureCounter AI</h1>
+    <p>Upload a CCTV video to automatically detect money theft by staff.</p>
+
+    <!-- Upload Form -->
+    <form action="/upload" method="post" enctype="multipart/form-data" class="upload-box">
+        <h3>Upload CCTV Footage</h3>
+        <input type="file" name="video" accept="video/*" required>
+        <br><br>
+        <button type="submit" class="btn">🔍 Detect Theft</button>
+    </form>
+
+    <!-- Result Video Player -->
+    {% if request.args.get('result_video') %}
+        <h2>📹 Analysis Result</h2>
+        <p><strong>Red Box</strong> = Money Theft Detected (Unauthorized Drawer Open)</p>
+        
+        <!-- The analyzed video will play here -->
+        <video controls>
+            <source src="{{ url_for('static', filename='results/' + request.args.get('result_video')) }}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    {% endif %}
+
+    <!-- Recent Alerts -->
+    <div class="alert-section">
+        <h2>🚨 Recent Alerts</h2>
+        {% for alert in alerts %}
+            <div class="alert-card">
+                <img src="{{ alert.snapshot_path }}" alt="Snapshot">
+                <div>
+                    <strong>{{ alert.alert_type }}</strong><br>
+                    <small>Time: {{ alert.timestamp }}</small>
+                </div>
+            </div>
+        {% else %}
+            <p>No theft detected yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>

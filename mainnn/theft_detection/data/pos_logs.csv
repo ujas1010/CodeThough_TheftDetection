@@ -1,0 +1,3 @@
+timestamp,event
+00:00:02,DRAWER_OPEN
+00:00:6,DRAWER_CLOSE
